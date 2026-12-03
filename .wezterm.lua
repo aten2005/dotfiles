@@ -2,7 +2,7 @@ local wezterm = require 'wezterm'
 
 local config = wezterm.config_builder()
 
-config.font = wezterm.font("Fira Code")
+config.font = wezterm.font("Monaspace Neon NF")
 config.font_size = 10
 config.color_scheme = "Default (dark) (terminal.sexy)"
 config.initial_cols = 120

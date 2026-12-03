@@ -1,0 +1,61 @@
+// mangobar config (JSONC).
+{
+    "layer": "top",
+    "height": 30,
+    "buffer-scale": 1,
+
+    "modules-left": ["workspaces", "hideclients"],
+    "modules-center": ["window"],
+    "modules-right": [
+        "tray",
+        "network",
+        "pulseaudio",
+        "cpu",
+        "memory",
+        "clock#time"
+    ],
+
+    "workspaces": {
+        "hide-empty": true,
+        "pinned": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "overview-label": "OVERVIEW",
+        "on-click": "activate",
+        "on-click-right": "toggle"
+    },
+    "hideclients": {
+        "format": " {}"
+    },
+    "window": {
+        "format": "{}"
+    },
+    "tray": {
+        "icon-size": 18,
+        "spacing": 8
+    },
+    "network": {
+        "format": "{icon} {ifname}",
+        "format-wifi": "{signal} {ssid}",
+        "format-disconnected": "{icon}",
+        "icon-wifi": "󰖩",
+        "icon-ethernet": "󰈀",
+        "icon-disconnected": "󰖪",
+        "signal-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+        "format-alt": "↓{down} ↑{up}"
+    },
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟 {volume}%",
+        "icons": ["󰝟", "󰕿", "󰕾"],
+        "scroll-step": 5,
+        "max-volume": 150
+    },
+    "cpu": {
+        "format": "󰻠 {load}%"
+    },
+    "memory": {
+        "format": "󰍛 {}%"
+    },
+    "clock#time": {
+        "format": "{:L%a %d %H:%M}"
+    }
+}

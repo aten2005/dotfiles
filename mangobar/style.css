@@ -1,0 +1,69 @@
+/* Waybar-style translucent strip. This mangobar build reads alpha colors as #RRGGBBAA. */
+
+@define-color strip #2b303b80;
+/* The bar background is blended without premultiplied alpha, unlike modules,
+ * so it gets the strip color pre-multiplied (x0.5) to render identically. */
+@define-color strip-bar #15181d80;
+@define-color active #4c566a;
+@define-color text #ffffff;
+@define-color text-dim #a0a6ae;
+
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+    font-weight: bold;
+}
+
+* {
+    color: @text;
+    background-color: @strip;
+    padding: 0px 10px;
+    margin: 0px 0px;
+    border-radius: 0px;
+}
+
+#bar {
+    background: @strip-bar;
+    margin: 0px 0px;
+}
+#bar.sel {
+    background: @strip-bar;
+}
+
+#tags {
+    padding: 0px 7px;
+}
+#tags.active {
+    background-color: @active;
+}
+#tags.occupied {
+    color: @text;
+}
+#tags.empty {
+    color: @text-dim;
+}
+#tags.urgent {
+    background-color: #eb4d4b;
+}
+
+#overview {
+    background-color: @active;
+}
+
+menu {
+    background-color: #2b303b;
+    border-color: #64727d;
+    border-radius: 0px;
+    font-size: 13px;
+}
+menuitem {
+    color: @text;
+}
+menuitem:hover {
+    background-color: @active;
+}
+
+/* The title is drawn over the bar background, so it must stay transparent. */
+#title {
+    background: none;
+}

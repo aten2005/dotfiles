@@ -1,0 +1,27 @@
+output "BNQ BenQ GW2790Q ET77S03869087" {
+    mode 2560x1440@100Hz
+    position 0,0
+    scale 1
+    alias $BENQ
+}
+
+output "eDP-1" {
+    mode 1920x1080
+    scale 1
+    alias $LAPTOP
+}
+
+# Profiles match in order, so the BenQ profile must stay above the catch-all.
+profile benq_docked {
+    output $BENQ enable
+    output $LAPTOP disable
+}
+
+profile laptop {
+    output $LAPTOP enable position 0,0
+}
+
+profile other_docked {
+    output $LAPTOP enable position 0,0
+    output * enable position 1920,0
+}

@@ -77,7 +77,10 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git)
+plugins=(
+	git
+	 zsh-autosuggestions
+)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -94,6 +97,8 @@ source $ZSH/oh-my-zsh.sh
 # else
 #   export EDITOR='nvim'
 # fi
+
+export EDITOR='nvim'
 
 # Compilation flags
 # export ARCHFLAGS="-arch $(uname -m)"
@@ -113,8 +118,16 @@ source $ZSH/oh-my-zsh.sh
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# Global install dirs for pnpm and npm; their bins must stay on PATH.
+export PNPM_HOME="$HOME/.local/share/pnpm"
+export PATH="$HOME/.local/bin:$PNPM_HOME:$HOME/.npm-global/bin:$HOME/.cargo/bin:$HOME/.opencode/bin:$PATH"
 
-export PATH="/home/aten/.local/bin:$PATH"
+# Runtimes (node, bun, pnpm, uv, python) come from mise; see ~/.config/mise/config.toml.
+command -v mise >/dev/null && eval "$(mise activate zsh)"
+
+# docker aliases
+alias docker-dev='docker compose --profile dev'
+alias docker-prod='docker compose --profile prod'
+alias vi='nvim'
+alias vim='nvim'
+alias ssh='TERM=xterm-256color kitten ssh'

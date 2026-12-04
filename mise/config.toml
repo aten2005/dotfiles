@@ -1,0 +1,201 @@
+# Global mise config and machine bootstrap for this Fedora workstation.
+# ~/.config/mise links here (install.sh sets that up), so `mise bootstrap`
+# applies packages, services, dotfiles and runtimes from this one file.
+# Relative sources resolve from this directory, i.e. the dotfiles repo's mise/.
+
+[tools]
+node = "22"
+bun = "1.3"
+pnpm = "10"
+uv = "latest"
+
+[settings]
+# Honor .python-version, .nvmrc and .node-version files the way pyenv and nvm did.
+idiomatic_version_file_enable_tools = ["python", "node"]
+
+# ---------------------------------------------------------------- repositories
+
+[bootstrap.files."/etc/yum.repos.d/vscode.repo"]
+phase = "pre-packages"
+content = """
+[code]
+name=Visual Studio Code
+baseurl=https://packages.microsoft.com/yumrepos/vscode
+enabled=1
+gpgcheck=1
+gpgkey=https://packages.microsoft.com/keys/microsoft.asc
+"""
+
+[bootstrap.files."/etc/yum.repos.d/google-chrome.repo"]
+phase = "pre-packages"
+content = """
+[google-chrome]
+name=google-chrome
+baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64
+enabled=1
+gpgcheck=1
+gpgkey=https://dl.google.com/linux/linux_signing_key.pub
+"""
+
+# RPM Fusion and Terra ship as release RPMs, which mise has no repo type for.
+# Hooks run on every bootstrap, so each step checks before acting.
+[bootstrap.hooks.pre-packages]
+description = "Enable RPM Fusion, Terra and Flathub; swap in full ffmpeg"
+run = [
+  'rpm -q rpmfusion-free-release rpmfusion-nonfree-release >/dev/null || sudo dnf install -y "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"',
+  # Terra's documented bootstrap: the release package carries its signing key.
+  'rpm -q terra-release >/dev/null || sudo dnf install -y --nogpgcheck --repofrompath "terra,https://repos.fyralabs.com/terra$(rpm -E %fedora)" terra-release',
+  'sudo flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo',
+  # ffmpeg conflicts with Fedora's ffmpeg-free, so it has to be swapped, not installed.
+  '! rpm -q ffmpeg-free >/dev/null || sudo dnf swap -y ffmpeg-free ffmpeg --allowerasing',
+]
+
+[bootstrap.hooks.post-packages]
+description = "Add user to the docker and dialout groups"
+run = 'for g in docker dialout; do id -nG | grep -qw "$g" || sudo usermod -aG "$g" "$USER"; done'
+
+# -------------------------------------------------------------------- packages
+
+[bootstrap.packages]
+# CLI
+"dnf:git" = "latest"
+"dnf:curl" = "latest"
+"dnf:wget2-wget" = "latest"
+"dnf:zsh" = "latest"
+"dnf:tmux" = "latest"
+"dnf:neovim" = "latest"
+"dnf:python3-neovim" = "latest"
+"dnf:vim-enhanced" = "latest"
+"dnf:fd-find" = "latest"
+"dnf:ripgrep" = "latest"
+"dnf:jq" = "latest"
+"dnf:btop" = "latest"
+"dnf:fastfetch" = "latest"
+"dnf:ncdu" = "latest"
+"dnf:nmap" = "latest"
+"dnf:iperf3" = "latest"
+"dnf:speedtest-cli" = "latest"
+"dnf:wireguard-tools" = "latest"
+"dnf:lm_sensors" = "latest"
+"dnf:android-tools" = "latest"
+"dnf:gh" = "latest"
+"dnf:unrar" = "latest"
+
+# Dev toolchain (node, bun, pnpm, uv and python come from [tools])
+"dnf:gcc" = "latest"
+"dnf:gcc-c++" = "latest"
+"dnf:make" = "latest"
+"dnf:cargo" = "latest"
+"dnf:rust" = "latest"
+"dnf:golang" = "latest"
+"dnf:luarocks" = "latest"
+"dnf:checksec" = "latest"
+"dnf:python3-pip" = "latest"
+"dnf:python3-devel" = "latest"
+"dnf:pipx" = "latest"
+"dnf:java-latest-openjdk-devel" = "latest"
+"dnf:moby-engine" = "latest"
+"dnf:docker-compose" = "latest"
+"dnf:code" = "latest"
+
+# Desktop: everything the mango config and quickshell modules call
+"dnf:mangowm" = "latest"
+"dnf:quickshell" = "latest"
+"dnf:cliphist" = "latest"
+"dnf:wl-clipboard" = "latest"
+"dnf:grim" = "latest"
+"dnf:slurp" = "latest"
+"dnf:swaybg" = "latest"
+"dnf:kanshi" = "latest"
+"dnf:swaylock" = "latest"
+"dnf:swayidle" = "latest"
+"dnf:kitty" = "latest"
+"dnf:nautilus" = "latest"
+"dnf:tuned" = "latest"
+"dnf:tuned-ppd" = "latest"
+"dnf:file" = "latest"
+"dnf:oo7-daemon" = "latest"
+"dnf:xdg-desktop-portal-wlr" = "latest"
+"dnf:xdg-desktop-portal-gtk" = "latest"
+"dnf:xfce-polkit" = "latest"
+"dnf:mako" = "latest"
+"dnf:playerctl" = "latest"
+"dnf:pavucontrol" = "latest"
+"dnf:blueman" = "latest"
+"dnf:NetworkManager-tui" = "latest"
+"dnf:fontconfig" = "latest"
+
+# Apps
+"dnf:google-chrome-stable" = "latest"
+"dnf:libreoffice" = "latest"
+"dnf:mpv" = "latest"
+"dnf:audacity" = "latest"
+"dnf:qbittorrent" = "latest"
+"flatpak:com.spotify.Client" = "latest"
+
+# Multimedia codecs (RPM Fusion)
+"dnf:ffmpeg" = "latest"
+"dnf:gstreamer1-plugins-bad-freeworld" = "latest"
+"dnf:gstreamer1-plugins-ugly" = "latest"
+"dnf:libavcodec-freeworld" = "latest"
+"dnf:libheif-freeworld" = "latest"
+"dnf:pipewire-codec-aptx" = "latest"
+"dnf:intel-media-driver" = "latest"
+"dnf:libva-utils" = "latest"
+"dnf:mozilla-openh264" = "latest"
+
+# NVIDIA: only with `-E nvidia` (save it once per machine with `--save-env`).
+# After a fresh install, wait for `modinfo -F version nvidia` before rebooting.
+"dnf:akmod-nvidia" = { version = "latest", env = "nvidia" }
+"dnf:xorg-x11-drv-nvidia-cuda" = { version = "latest", env = "nvidia" }
+"dnf:libva-nvidia-driver" = { version = "latest", env = "nvidia" }
+
+# -------------------------------------------------------------------- services
+
+[bootstrap.services.docker]
+enabled = true
+state = "running"
+
+[bootstrap.services.tuned]
+enabled = true
+state = "running"
+
+[bootstrap.services.tuned-ppd]
+enabled = true
+state = "running"
+
+[bootstrap.services.bluetooth]
+enabled = true
+state = "running"
+
+[bootstrap.services.sshd]
+enabled = true
+state = "running"
+
+# ----------------------------------------------------------------------- shell
+
+[bootstrap.user]
+login_shell = "/usr/bin/zsh"
+
+[bootstrap.repos]
+"~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git", depth = 1 }
+"~/.oh-my-zsh/custom/themes/powerlevel10k" = { url = "https://github.com/romkatv/powerlevel10k.git", depth = 1 }
+"~/.oh-my-zsh/custom/plugins/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions", depth = 1 }
+
+# -------------------------------------------------------------------- dotfiles
+# Symlinks, so edits in place land in the repo and quickshell keeps hot-reloading.
+
+[dotfiles]
+"~/.zshrc" = "../.zshrc"
+"~/.p10k.zsh" = "../.p10k.zsh"
+"~/.config/kitty" = "../kitty"
+"~/.config/quickshell" = "../quickshell"
+"~/.config/mango" = "../mango"
+"~/.config/kanshi" = "../kanshi"
+"~/.config/nvim" = "../nvim"
+"~/.local/share/fonts" = { source = "../fonts", mode = "symlink-each" }
+"~/.local/share/wallpapers" = "../wallpapers"
+
+[bootstrap.hooks.post-dotfiles]
+description = "Refresh the font cache"
+run = "fc-cache -f ~/.local/share/fonts"

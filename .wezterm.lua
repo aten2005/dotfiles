@@ -1,4 +1,4 @@
-local wezterm = require 'wezterm'
+local wezterm = require("wezterm")
 
 local config = wezterm.config_builder()
 
@@ -11,4 +11,3 @@ config.initial_rows = 28
 config.enable_tab_bar = true
 
 return config
-

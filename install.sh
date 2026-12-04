@@ -56,6 +56,7 @@ dnf -y install \
 	grim \
 	slurp \
 	swaybg \
+	kanshi \
 	kitty \
 	nautilus \
 	tuned-ppd \
@@ -67,7 +68,7 @@ sudo -u "$DESKTOP_USER" cp "$DOTFILES/JetBrains-Mono-Nerd-Font-Complete.ttf" "$D
 sudo -u "$DESKTOP_USER" fc-cache -f
 
 #Symlink so edits in either place land in the repo; back up any existing real config first
-for app in mango quickshell; do
+for app in mango quickshell kanshi; do
 	target="$DESKTOP_HOME/.config/$app"
 	if [ -e "$target" ] && [ ! -L "$target" ]; then
 		mv "$target" "$target.bak.$(date +%s)"

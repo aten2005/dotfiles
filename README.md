@@ -48,6 +48,7 @@ The configs are **symlinks** into this repo, so an edit in `~/.config/...` is an
 | `~/.config/kitty` | `kitty/` |
 | `~/.config/nvim` | `nvim/` (LazyVim) |
 | `~/.config/kanshi` | `kanshi/` |
+| `~/.claude/settings.json`, `~/.claude/CLAUDE.md` | `claude/` (Claude Code settings and global instructions) |
 | `~/.local/share/wallpapers` | `wallpapers/` |
 | `~/.local/share/fonts/*` | `fonts/*` (one link per font file) |
 

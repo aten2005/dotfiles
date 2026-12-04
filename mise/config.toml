@@ -193,6 +193,8 @@ login_shell = "/usr/bin/zsh"
 "~/.config/mango" = "../mango"
 "~/.config/kanshi" = "../kanshi"
 "~/.config/nvim" = "../nvim"
+"~/.claude/settings.json" = "../claude/settings.json"
+"~/.claude/CLAUDE.md" = "../claude/CLAUDE.md"
 "~/.local/share/fonts" = { source = "../fonts", mode = "symlink-each" }
 "~/.local/share/wallpapers" = "../wallpapers"
 

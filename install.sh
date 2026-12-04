@@ -1,80 +1,36 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Set up this machine from mise/config.toml. Run as your normal user from the
+# dotfiles checkout; mise calls sudo itself when a step needs it.
+#
+#   ./install.sh                       everything
+#   ./install.sh --dry-run             show what would change
+#   ./install.sh --only dotfiles,tools a subset (see `mise bootstrap --help`)
+#   ./install.sh -E nvidia --save-env  include the NVIDIA driver, and remember that
+#
+# Any arguments go straight to `mise bootstrap`.
 
-if [ "$EUID" -ne 0 ]
- then echo "Please run as root!"
- exit
+set -euo pipefail
+
+[[ $EUID -ne 0 ]] || { echo "run as your normal user, not root" >&2; exit 1; }
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if ! command -v mise >/dev/null; then
+	# mise is packaged in Terra; this is Terra's documented bootstrap.
+	rpm -q terra-release >/dev/null || sudo dnf install -y --nogpgcheck \
+		--repofrompath "terra,https://repos.fyralabs.com/terra$(rpm -E %fedora)" terra-release
+	sudo dnf install -y mise
 fi
 
-sudo dnf -y install \
-	git \
-	curl \
-	zsh \
-	&& dnf clean all
-
-#Set zsh as the default shell
-sudo chsh $USER
-
-#Install ohmyzsh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-#Install powerlevel10k
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
-
-#Install zsh-autosuggestions
-git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-
-cd ~/dotfiles/
-
-rm -rf ~/.zshrc
-cp ./.zshrc ~/.zshrc
-
-rm -rf ~/.p10k.zsh
-cp ./.p10k.zsh ~/.p10k.zsh
-
-rm -rf ~/.oh-my-zsh
-cp -r ./.oh-my-zsh ~/.oh-my-zsh/
-
-rm -rf ~/.wezterm.lua
-cp ./.wezterm.lua ~/.wezterm.lua
-
-#Desktop: mango compositor + quickshell bar/launcher
-#The script runs as root, so link configs into the invoking user's home instead of root's.
-DESKTOP_USER="${SUDO_USER:-$USER}"
-DESKTOP_HOME=$(getent passwd "$DESKTOP_USER" | cut -d: -f6)
-DOTFILES="$DESKTOP_HOME/dotfiles"
-
-#mangowm is packaged in the Terra repo, everything else in Fedora's own repos
-if ! rpm -q terra-release >/dev/null 2>&1; then
-	dnf -y install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release
-fi
-
-dnf -y install \
-	mangowm \
-	quickshell \
-	cliphist \
-	wl-clipboard \
-	grim \
-	slurp \
-	swaybg \
-	kitty \
-	nautilus \
-	tuned-ppd \
-	file
-
-#Bar fonts: JetBrainsMono Nerd Font (text); lucide.ttf (icons) loads from the quickshell config itself
-sudo -u "$DESKTOP_USER" mkdir -p "$DESKTOP_HOME/.local/share/fonts"
-sudo -u "$DESKTOP_USER" cp "$DOTFILES/JetBrains-Mono-Nerd-Font-Complete.ttf" "$DESKTOP_HOME/.local/share/fonts/"
-sudo -u "$DESKTOP_USER" fc-cache -f
-
-#Symlink so edits in either place land in the repo; back up any existing real config first
-for app in mango quickshell; do
-	target="$DESKTOP_HOME/.config/$app"
-	if [ -e "$target" ] && [ ! -L "$target" ]; then
-		mv "$target" "$target.bak.$(date +%s)"
+# mise reads its global config from ~/.config/mise, so point that at the repo.
+config="$HOME/.config/mise"
+if [[ "$(readlink -f "$config")" != "$DOTFILES/mise" ]]; then
+	if [[ -e "$config" || -L "$config" ]]; then
+		backup="$config.bak.$(date +%Y%m%d%H%M%S)"
+		echo "moving existing $config to $backup"
+		mv "$config" "$backup"
 	fi
-	sudo -u "$DESKTOP_USER" mkdir -p "$DESKTOP_HOME/.config"
-	sudo -u "$DESKTOP_USER" ln -sfn "$DOTFILES/$app" "$target"
-done
+	mkdir -p "$(dirname "$config")"
+	ln -s "$DOTFILES/mise" "$config"
+fi
 
-echo "Installed successfully!!"
-exit
+exec mise bootstrap "$@"

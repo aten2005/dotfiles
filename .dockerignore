@@ -1,0 +1,9 @@
+.git
+wlroots
+dwl-*
+kanshi-*
+swayidle-*
+swaylock-*
+vali-*
+*.bak
+home

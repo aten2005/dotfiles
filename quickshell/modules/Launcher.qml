@@ -36,6 +36,13 @@ Scope {
     // Glyphs are Nerd Font codepoints (Font Awesome brands).
     readonly property var quicklinks: [
         {
+            key: "g",
+            name: "Google",
+            glyph: "\uf1a0",
+            search: "https://www.google.com/search?q=%s",
+            home: "https://www.google.com"
+        },
+        {
             key: "gh",
             name: "GitHub",
             glyph: "",
@@ -389,7 +396,8 @@ Scope {
     function quicklinkFor(raw) {
         const lower = raw.toLowerCase();
         for (const link of quicklinks)
-            if (lower === link.key || lower.startsWith(link.key + " "))
+            // A bare one-letter key is too likely the start of an app name.
+            if ((lower === link.key && link.key.length > 1) || lower.startsWith(link.key + " "))
                 return linkItem(link, raw.slice(link.key.length).trim());
         return null;
     }
@@ -1771,8 +1779,8 @@ esac`, "sh", ...args]
                             files: "Enter open  ·  Shift+Enter paste path  ·  ← up  ·  → into folder  ·  ~ or / jump  ·  ' search subfolders  ·  Ctrl+Tab switch mode",
                             clipboard: "Enter copy  ·  Shift+Enter paste  ·  Shift+Del remove  ·  Ctrl+Tab switch mode",
                             emoji: "Enter copy  ·  Shift+Enter type  ·  Ctrl+Tab switch mode",
-                            apps: "gh / yt <query> search GitHub / YouTube  ·  type math to calculate",
-                            all: "Enter open  ·  Shift+Enter paste  ·  Ctrl+Enter in terminal  ·  ! run a command  ·  gh / yt web search  ·  Ctrl+Tab switch mode"
+                            apps: "g / gh / yt <query> search Google / GitHub / YouTube  ·  type math to calculate",
+                            all: "Enter open  ·  Shift+Enter paste  ·  Ctrl+Enter in terminal  ·  ! run a command  ·  g / gh / yt web search  ·  Ctrl+Tab switch mode"
                         })[root.mode]
                 }
             }

@@ -393,7 +393,31 @@ Scope {
         };
     }
 
+    // Like a browser's address bar: a scheme, localhost, an IP, or a dotted name
+    // ending in a known TLD is a URL; anything else stays a search.
+    function urlItem(raw) {
+        const text = raw.trim();
+        if (/\s/.test(text))
+            return null;
+        const host = text.replace(/^[a-z][\w+.-]*:\/\//i, "").split(/[/?#]/)[0].replace(/:\d+$/, "").toLowerCase();
+        const scheme = /^(https?|ftp|file):\/\//i.test(text);
+        const known = /^localhost$|^(\d{1,3}\.){3}\d{1,3}$/.test(host) || /^([a-z0-9-]+\.)+(com|org|net|io|dev|app|ai|co|me|gg|tv|sh|so|to|ly|xyz|info|edu|gov|in|uk|us|de|fr|jp|eu|ca|au|nl|ru|cn|br|it|es|se|ch|be|page|site|blog|tech|cloud|wiki|moe)$/.test(host);
+        if (!scheme && !known)
+            return null;
+        const url = scheme ? text : `${/^(localhost|[\d.]+)(:|\/|$)/.test(text) ? "http" : "https"}://${text}`;
+        return {
+            kind: "link",
+            glyph: "\uf0ac",
+            name: `Open ${text}`,
+            detail: url,
+            url
+        };
+    }
+
     function quicklinkFor(raw) {
+        const url = urlItem(raw);
+        if (url)
+            return url;
         const lower = raw.toLowerCase();
         for (const link of quicklinks)
             // A bare one-letter key is too likely the start of an app name.

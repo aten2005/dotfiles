@@ -54,6 +54,10 @@ Scope {
                     desc: "Search subfolders (Files tab)"
                 },
                 {
+                    keys: ["g"],
+                    desc: "Search Google"
+                },
+                {
                     keys: ["gh"],
                     desc: "Search GitHub"
                 },

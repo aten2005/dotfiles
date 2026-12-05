@@ -1314,6 +1314,7 @@ esac`, "sh", ...args]
                         Keys.onPressed: event => {
                             const ctrl = event.modifiers & Qt.ControlModifier;
                             const shift = event.modifiers & Qt.ShiftModifier;
+                            const alt = event.modifiers & Qt.AltModifier;
                             const files = root.mode === "files";
                             const kind = root.kindOf(root.current);
                             const fileItem = files || kind === "file";
@@ -1339,9 +1340,9 @@ esac`, "sh", ...args]
                                 root.cycleMode(event.key === Qt.Key_Backtab ? -1 : 1);
                             } else if (shift && event.key === Qt.Key_Delete) {
                                 root.deleteClip(root.current);
-                            } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab || (ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_N))) {
+                            } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab || (ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_N)) || (alt && event.key === Qt.Key_J)) {
                                 list.incrementCurrentIndex();
-                            } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab || (ctrl && (event.key === Qt.Key_K || event.key === Qt.Key_P))) {
+                            } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab || (ctrl && (event.key === Qt.Key_K || event.key === Qt.Key_P)) || (alt && event.key === Qt.Key_K)) {
                                 list.decrementCurrentIndex();
                             } else if (event.key === Qt.Key_PageDown) {
                                 list.currentIndex = Math.min(list.count - 1, list.currentIndex + 8);

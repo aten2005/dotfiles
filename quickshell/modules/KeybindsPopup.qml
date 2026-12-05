@@ -22,6 +22,10 @@ Scope {
                     desc: "Next tab"
                 },
                 {
+                    keys: ["Alt", "J / K"],
+                    desc: "Next / previous result"
+                },
+                {
                     keys: ["Shift", "Enter"],
                     desc: "Paste or type the result"
                 },

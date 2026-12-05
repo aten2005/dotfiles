@@ -50,4 +50,5 @@ Singleton {
     readonly property string scale: "\ue212"
     readonly property string rocket: "\ue286"
     readonly property string check: "\ue06c"
+    readonly property string calculator: "\ue1bc"
 }

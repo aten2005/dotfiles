@@ -17,6 +17,7 @@ Singleton {
     readonly property color urgent: "#eb4d4b"
     readonly property color text: "#ffffff"
     readonly property color textDim: "#a0a6ae"
+    readonly property color match: "#88c0d0"
 
     readonly property string fontFamily: "JetBrainsMono Nerd Font"
     readonly property int fontPixelSize: 13

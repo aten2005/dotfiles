@@ -12,7 +12,13 @@ ShellRoot {
         }
     }
 
-    Launcher {}
+    KeybindsPopup {
+        id: keybinds
+    }
+
+    Launcher {
+        keybinds: keybinds
+    }
 
     Variants {
         model: Quickshell.screens

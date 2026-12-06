@@ -1,6 +1,6 @@
 # dotfiles
 
-Fedora workstation setup: the [mango](https://github.com/DreamMaoMao/mangowc) Wayland compositor, a [Quickshell](https://quickshell.org) bar and launcher, zsh, kitty and Neovim. A single [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) config installs the packages, enables services and links the configs into place.
+Fedora workstation setup: the [mango](https://github.com/DreamMaoMao/mangowc) Wayland compositor, a [Quickshell](https://quickshell.org) bar, launcher and notification daemon, zsh, kitty and Neovim. A single [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) config installs the packages, enables services and links the configs into place.
 
 ## New machine
 
@@ -108,6 +108,8 @@ The full list is in [`mise/config.toml`](mise/config.toml). In order:
 | `Super+Arrows` / `Super+Shift+Arrows` | Focus / move window |
 | `Super+F` / `Super+A` | Fullscreen / maximize |
 | `Super+N` | Switch layout |
+| `Super+C` / `Super+Shift+C` | Hide notification popups / dismiss all notifications |
+| `Super+Shift+N` | Toggle do not disturb |
 | `Super+Shift+R` | Reload mango config |
 
 The rest are in [`mango/config.conf`](mango/config.conf).

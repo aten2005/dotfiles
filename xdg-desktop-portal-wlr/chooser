@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# xdg-desktop-portal-wlr dmenu chooser: sources arrive on stdin, the picked line goes
+# to stdout, and printing nothing declines. Uses the quickshell picker when quickshell
+# is running (mango), rofi otherwise (Hyprland).
+set -u
+
+options=$(cat)
+state="${XDG_RUNTIME_DIR:-/tmp}/screen-chooser"
+mkdir -p "$state"
+
+# Electron clients like Vesktop request a source several times for one share, so a
+# pick made moments ago is reused instead of prompting again.
+last="$state/last"
+if [[ -f $last ]] && (($(date +%s) - $(stat -c %Y "$last") < 10)); then
+	pick=$(<"$last")
+	if grep -qxF -- "$pick" <<<"$options"; then
+		printf '%s\n' "$pick"
+		exit 0
+	fi
+fi
+
+reply="$state/reply.$$"
+mkfifo "$reply"
+# Held open read-write so neither end blocks on open; the picker writes one line.
+exec 3<>"$reply"
+cleanup() {
+	qs ipc call screenpicker cancel "$reply" >/dev/null 2>&1
+	rm -f "$reply"
+}
+trap cleanup EXIT
+trap 'exit 1' TERM INT HUP
+
+# xdg-desktop-portal-wlr waits on the chooser and handles one request at a time, so
+# an unanswered picker must not hang it forever.
+if qs ipc call screenpicker pick "$options" "$reply" >/dev/null 2>&1; then
+	IFS= read -r -t 300 -u 3 pick || pick=
+else
+	pick=$(rofi -dmenu -i -p "Share" <<<"$options")
+fi
+
+[[ -n $pick ]] || exit 0
+printf '%s' "$pick" >"$last"
+printf '%s\n' "$pick"

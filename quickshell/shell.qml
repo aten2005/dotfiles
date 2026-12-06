@@ -20,6 +20,10 @@ ShellRoot {
         keybinds: keybinds
     }
 
+    PolkitDialog {}
+
+    ScreenPicker {}
+
     Variants {
         model: Quickshell.screens
 

@@ -95,15 +95,18 @@ The full list is in [`mise/config.toml`](mise/config.toml). In order:
 
 | Keys | Action |
 |---|---|
-| `Super+R` | Launcher |
-| `Super+Shift+V` | Clipboard history |
-| `Super+Shift+E` | File search |
+| `Alt+Space` | Search everything |
+| `Alt+R` | App launcher |
+| `Alt+Shift+V` | Clipboard history |
+| `Alt+Shift+E` | File search |
+| `Super+.` | Emoji picker |
 | `Super+Return` | Terminal (kitty) |
-| `Super+S` | Drop-down terminal |
+| `Alt+S` / `Alt+N` / `Alt+M` | Drop-down terminal / OpenTodo / Spotify |
 | `Super+Q` | Close window |
 | `Super+Shift+L` | Lock screen |
 | `Super+Shift+P` | Screenshot a region to the clipboard |
 | `Super+Tab` | Workspace overview |
+| `Alt+Tab` / `Alt+Shift+Tab` | Cycle windows |
 | `Super+1…9` / `Super+Shift+1…9` | Go to / move window to a tag |
 | `Super+Arrows` / `Super+Shift+Arrows` | Focus / move window |
 | `Super+F` / `Super+A` | Fullscreen / maximize |

@@ -55,6 +55,12 @@ function describeCommand(cmd) {
                 search: "search everything",
                 toggle: "apps"
             }[ipc[2]] ?? ipc[2]);
+    if (ipc && ipc[1] === "notifications")
+        return ({
+                clear: "Hide notification popups",
+                dismissAll: "Dismiss all notifications",
+                toggleDnd: "Toggle do not disturb"
+            }[ipc[2]] ?? "Notifications: " + ipc[2]);
     if (ipc && ipc[1] === "keybinds")
         return "Show keybinds";
     if (/^kitty\s*$/.test(cmd))

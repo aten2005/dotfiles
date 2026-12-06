@@ -51,4 +51,9 @@ Singleton {
     readonly property string rocket: "\ue286"
     readonly property string check: "\ue06c"
     readonly property string calculator: "\ue1bc"
+    readonly property string bell: "\ue059"
+    readonly property string bellOff: "\ue05a"
+    readonly property string bellDot: "\ue42b"
+    readonly property string x: "\ue1b2"
+    readonly property string clearAll: "\ue666"
 }

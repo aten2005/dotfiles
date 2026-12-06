@@ -24,6 +24,8 @@ ShellRoot {
 
     ScreenPicker {}
 
+    NotificationPopups {}
+
     Variants {
         model: Quickshell.screens
 
@@ -77,6 +79,9 @@ ShellRoot {
                 Temperature {}
                 Memory {}
                 PowerProfile {
+                    panel: panel
+                }
+                NotificationsIndicator {
                     panel: panel
                 }
                 Clock {

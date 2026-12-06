@@ -22,6 +22,8 @@ ShellRoot {
 
     PolkitDialog {}
 
+    ScreenPicker {}
+
     Variants {
         model: Quickshell.screens
 

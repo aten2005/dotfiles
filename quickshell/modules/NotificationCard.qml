@@ -8,7 +8,7 @@ Rectangle {
     id: root
 
     required property var notification
-    property int maxBodyLines: 4
+    property int maxBodyLines: 3
     readonly property bool hovered: hover.hovered
     readonly property bool critical: notification.urgency === NotificationUrgency.Critical
     readonly property var buttons: notification.actions.filter(a => a.identifier !== "default" && a.text !== "")
@@ -22,8 +22,8 @@ Rectangle {
         return icon.startsWith("/") ? "file://" + icon : Quickshell.iconPath(icon, true);
     }
 
-    implicitWidth: 360
-    implicitHeight: content.implicitHeight + 24
+    implicitWidth: 320
+    implicitHeight: content.implicitHeight + 16
     color: Theme.popup
     border.color: critical ? Theme.urgent : Theme.popupBorder
     border.width: 1
@@ -42,26 +42,26 @@ Rectangle {
     Row {
         id: content
 
-        x: 12
-        y: 12
-        width: parent.width - 24
-        spacing: 12
+        x: 10
+        y: 8
+        width: parent.width - 20
+        spacing: 10
 
         Image {
             id: icon
 
-            width: 40
-            height: 40
+            width: 32
+            height: 32
             visible: status === Image.Ready
             source: root.iconSource(root.notification)
-            sourceSize: Qt.size(80, 80)
+            sourceSize: Qt.size(64, 64)
             fillMode: Image.PreserveAspectFit
             asynchronous: true
         }
 
         Column {
             width: parent.width - (icon.visible ? icon.width + parent.spacing : 0)
-            spacing: 4
+            spacing: 2
 
             Item {
                 width: parent.width
@@ -82,8 +82,8 @@ Rectangle {
                     id: close
 
                     anchors.right: parent.right
-                    width: 20
-                    height: 20
+                    width: 18
+                    height: 18
                     color: closeArea.containsMouse ? Theme.active : "transparent"
 
                     Icon {
@@ -125,6 +125,7 @@ Rectangle {
             Flow {
                 width: parent.width
                 topPadding: 4
+                bottomPadding: 2
                 spacing: 6
                 visible: root.buttons.length > 0
 
@@ -136,8 +137,8 @@ Rectangle {
 
                         required property var modelData
 
-                        width: label.implicitWidth + 20
-                        height: 26
+                        width: label.implicitWidth + 16
+                        height: 22
                         color: buttonArea.containsMouse ? Theme.active : "transparent"
                         border.color: Theme.popupBorder
                         border.width: 1

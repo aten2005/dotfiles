@@ -36,10 +36,10 @@ Scope {
             right: true
         }
         margins {
-            bottom: 8
-            right: 8
+            bottom: 16
+            right: 16
         }
-        implicitWidth: 360
+        implicitWidth: 320
         implicitHeight: stack.implicitHeight
         color: "transparent"
         WlrLayershell.layer: WlrLayer.Overlay
@@ -49,7 +49,7 @@ Scope {
             id: stack
 
             width: parent.width
-            spacing: 8
+            spacing: 6
 
             Repeater {
                 model: ScriptModel {

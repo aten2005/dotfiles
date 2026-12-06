@@ -24,6 +24,8 @@ ShellRoot {
 
     ScreenPicker {}
 
+    NotificationPopups {}
+
     Variants {
         model: Quickshell.screens
 

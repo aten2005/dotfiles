@@ -81,6 +81,9 @@ ShellRoot {
                 PowerProfile {
                     panel: panel
                 }
+                NotificationsIndicator {
+                    panel: panel
+                }
                 Clock {
                     panel: panel
                 }

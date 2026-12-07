@@ -24,6 +24,10 @@ ShellRoot {
         id: lockScreen
     }
 
+    Idle {
+        lockScreen: lockScreen
+    }
+
     PolkitDialog {}
 
     ScreenPicker {}

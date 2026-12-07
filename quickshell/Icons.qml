@@ -56,4 +56,6 @@ Singleton {
     readonly property string bellDot: "\ue42b"
     readonly property string x: "\ue1b2"
     readonly property string clearAll: "\ue666"
+    readonly property string mic: "\ue118"
+    readonly property string micOff: "\ue119"
 }

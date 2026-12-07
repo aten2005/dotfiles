@@ -82,7 +82,9 @@ ShellRoot {
                 BluetoothIndicator {
                     panel: panel
                 }
-                Volume {}
+                Volume {
+                    panel: panel
+                }
                 Cpu {}
                 Temperature {}
                 Memory {}

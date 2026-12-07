@@ -3,17 +3,18 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Idle and logind handling, replacing swayidle: locks after inactivity, before sleep and
-// on `loginctl lock-session`, and turns the screens off. Idle inhibitors (video playback,
-// fullscreen apps) hold off locking. `qs ipc call idle <toggleInhibit|isInhibited>`.
+// Idle and logind handling, replacing swayidle: locks before sleep and on
+// `loginctl lock-session`, and, when the timeouts below are set, locks and turns the screens
+// off after inactivity. `qs ipc call idle <toggleInhibit|isInhibited>`.
 Scope {
     id: root
 
     required property var lockScreen
 
-    readonly property int lockTimeout: 300
-    readonly property int screenOffTimeout: 600
-    readonly property int lockedScreenOffTimeout: 30
+    // Seconds; 0 turns that timer off.
+    readonly property int lockTimeout: 0
+    readonly property int screenOffTimeout: 0
+    readonly property int lockedScreenOffTimeout: 0
 
     // Manual "keep awake" switch.
     property bool inhibited: false
@@ -62,7 +63,7 @@ Scope {
     }
 
     IdleMonitor {
-        enabled: !root.inhibited && !root.lockScreen.locked
+        enabled: root.lockTimeout > 0 && !root.inhibited && !root.lockScreen.locked
         timeout: root.lockTimeout
         onIsIdleChanged: if (isIdle)
             root.lockScreen.lock()
@@ -72,7 +73,7 @@ Scope {
     // monitor. Mango counts from the last input, not from when a monitor is enabled, so
     // after an idle lock the screens go off at once.
     IdleMonitor {
-        enabled: !root.inhibited && !root.lockScreen.locked
+        enabled: root.screenOffTimeout > 0 && !root.inhibited && !root.lockScreen.locked
         timeout: root.screenOffTimeout
         onIsIdleChanged: root.setScreens(!isIdle)
     }
@@ -80,7 +81,7 @@ Scope {
     // Windows behind the lock still count as visible to mango, so their idle inhibitors
     // (a playing video) would keep the lock screen lit.
     IdleMonitor {
-        enabled: root.lockScreen.locked
+        enabled: root.lockedScreenOffTimeout > 0 && root.lockScreen.locked
         timeout: root.lockedScreenOffTimeout
         respectInhibitors: false
         onIsIdleChanged: root.setScreens(!isIdle)

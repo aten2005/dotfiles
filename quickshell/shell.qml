@@ -75,6 +75,9 @@ ShellRoot {
                 anchors.right: parent.right
                 height: parent.height
 
+                Media {
+                    panel: panel
+                }
                 Tray {
                     panel: panel
                 }

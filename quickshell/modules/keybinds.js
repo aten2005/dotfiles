@@ -65,6 +65,12 @@ function describeCommand(cmd) {
         return "Lock screen";
     if (ipc && ipc[1] === "idle")
         return "Toggle keep awake";
+    if (ipc && ipc[1] === "media")
+        return ({
+                playPause: "Play or pause media",
+                next: "Next track",
+                previous: "Previous track"
+            }[ipc[2]] ?? "Media: " + ipc[2]);
     if (ipc && ipc[1] === "keybinds")
         return "Show keybinds";
     if (/^kitty\s*$/.test(cmd))

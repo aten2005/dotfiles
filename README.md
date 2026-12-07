@@ -113,6 +113,7 @@ The full list is in [`mise/config.toml`](mise/config.toml). In order:
 | `Super+N` | Switch layout |
 | `Super+C` / `Super+Shift+C` | Hide notification popups / dismiss all notifications |
 | `Super+Shift+N` | Toggle do not disturb |
+| `Play` / `Next` / `Prev` media keys | Control the player shown in the bar |
 | `Super+Shift+R` | Reload mango config |
 
 The rest are in [`mango/config.conf`](mango/config.conf).

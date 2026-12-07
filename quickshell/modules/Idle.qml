@@ -103,7 +103,7 @@ Scope {
     // Delays suspend until the lock surfaces are up, so the desktop never flashes on
     // resume. `cat` exits when quickshell closes its stdin, which releases the inhibitor.
     Process {
-        running: !(root.preparingForSleep && root.lockScreen.secure)
+        running: !(root.preparingForSleep && root.lockScreen.locked)
         command: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=quickshell", "--why=Lock the screen before sleep", "cat"]
         stdinEnabled: true
     }

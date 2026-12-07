@@ -11,9 +11,9 @@ import ".."
 Scope {
     id: root
 
-    readonly property bool locked: sessionLock.locked
-    // True once the compositor confirms every output is covered.
-    readonly property bool secure: sessionLock.secure
+    // True once the compositor confirms every output is covered. WlSessionLock.locked
+    // can't be bound to: it only emits a change signal on unlock, never on lock.
+    readonly property bool locked: sessionLock.secure
 
     property string message: ""
     property bool messageIsError: false
@@ -91,7 +91,7 @@ Scope {
     WlSessionLock {
         id: sessionLock
 
-        onLockedChanged: if (locked) {
+        onSecureChanged: if (secure) {
             root.message = "";
         }
 

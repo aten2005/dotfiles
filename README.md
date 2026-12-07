@@ -122,7 +122,7 @@ The rest are in [`mango/config.conf`](mango/config.conf).
 Quickshell does what swaylock and swayidle used to (`quickshell/modules/LockScreen.qml` and `Idle.qml`):
 
 - Locks after 5 minutes idle, before suspend, and on `loginctl lock-session`.
-- Turns the screens off after 10 minutes idle, or 30 seconds once locked.
+- Turns the screens off after 10 minutes idle, 30 seconds after a manual lock, and right away after an idle lock.
 - Apps holding an idle inhibitor (video players, fullscreen browsers) keep the screen awake.
 - `qs ipc call idle toggleInhibit` keeps the screen awake until you run it again.
 

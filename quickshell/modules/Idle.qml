@@ -68,10 +68,18 @@ Scope {
             root.lockScreen.lock()
     }
 
+    // Changing `timeout` on a live IdleMonitor has no effect, so each timeout gets its own
+    // monitor. Mango counts from the last input, not from when a monitor is enabled, so
+    // after an idle lock the screens go off at once.
     IdleMonitor {
-        enabled: !root.inhibited || root.lockScreen.locked
-        // Nothing to look at on a locked screen, so it goes dark sooner.
-        timeout: root.lockScreen.locked ? root.lockedScreenOffTimeout : root.screenOffTimeout
+        enabled: !root.inhibited && !root.lockScreen.locked
+        timeout: root.screenOffTimeout
+        onIsIdleChanged: root.setScreens(!isIdle)
+    }
+
+    IdleMonitor {
+        enabled: root.lockScreen.locked
+        timeout: root.lockedScreenOffTimeout
         onIsIdleChanged: root.setScreens(!isIdle)
     }
 

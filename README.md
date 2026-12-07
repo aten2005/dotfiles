@@ -1,6 +1,6 @@
 # dotfiles
 
-Fedora workstation setup: the [mango](https://github.com/DreamMaoMao/mangowc) Wayland compositor, a [Quickshell](https://quickshell.org) bar, launcher and notification daemon, zsh, kitty and Neovim. A single [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) config installs the packages, enables services and links the configs into place.
+Fedora workstation setup: the [mango](https://github.com/DreamMaoMao/mangowc) Wayland compositor, a [Quickshell](https://quickshell.org) bar, launcher, notification daemon and lock screen, zsh, kitty and Neovim. A single [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) config installs the packages, enables services and links the configs into place.
 
 ## New machine
 
@@ -113,9 +113,20 @@ The full list is in [`mise/config.toml`](mise/config.toml). In order:
 | `Super+N` | Switch layout |
 | `Super+C` / `Super+Shift+C` | Hide notification popups / dismiss all notifications |
 | `Super+Shift+N` | Toggle do not disturb |
+| `Play` / `Next` / `Prev` media keys | Control the player shown in the bar |
 | `Super+Shift+R` | Reload mango config |
 
 The rest are in [`mango/config.conf`](mango/config.conf).
+
+### Locking and idle
+
+Quickshell does what swaylock and swayidle used to (`quickshell/modules/LockScreen.qml` and `Idle.qml`):
+
+- Locks before suspend and on `loginctl lock-session`.
+- Never locks or turns the screens off on its own. The timeouts at the top of `Idle.qml` turn that on (seconds; `0` means never): `lockTimeout`, `screenOffTimeout`, and `lockedScreenOffTimeout` for the lock screen.
+- With timeouts set, apps holding an idle inhibitor (video players, fullscreen browsers) keep the screen awake, and `qs ipc call idle toggleInhibit` does the same until you run it again.
+
+The password check uses the same PAM stack as `login`. If quickshell crashes while locked, mango keeps the session locked on a blank screen. To recover, switch to a TTY and run `WAYLAND_DISPLAY=wayland-0 quickshell -d`, then `qs ipc call lock lock` to put a new lock screen up, which you can unlock.
 
 ## Testing the setup
 

@@ -4,6 +4,7 @@ import Quickshell.Services.UPower
 import ".."
 
 // Power profile switcher, backed by the power-profiles D-Bus API (tuned-ppd on this machine).
+// The dropdown also shows CPU, temperature and memory; the icon turns red when the CPU runs hot.
 Module {
     id: root
 
@@ -36,7 +37,7 @@ Module {
     }
 
     icon: current.icon
-    color: degraded ? Theme.urgent : PowerProfiles.profile === PowerProfile.Balanced ? Theme.textDim : Theme.text
+    color: degraded || Stats.hot ? Theme.urgent : PowerProfiles.profile === PowerProfile.Balanced ? Theme.textDim : Theme.text
     clickable: true
     background: dropdown.visible ? Theme.active : "transparent"
 
@@ -60,12 +61,7 @@ Module {
                 text: "Power profile"
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.bottomMargin: 6
-                implicitHeight: 1
-                color: Theme.popupBorder
-            }
+            Separator {}
 
             Repeater {
                 model: root.profiles
@@ -117,6 +113,66 @@ Module {
                 font.pixelSize: Theme.fontPixelSize - 1
                 text: `Performance limited: ${PerformanceDegradationReason.toString(PowerProfiles.degradationReason)}`
             }
+
+            Separator {
+                Layout.topMargin: 6
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20
+                Layout.rightMargin: 20
+                spacing: 0
+
+                Stat {
+                    icon: Icons.cpu
+                    text: `${Stats.cpu}%`
+                }
+                Spacer {}
+                Stat {
+                    visible: Stats.sensorPath !== ""
+                    icon: Icons.thermometer
+                    text: `${Stats.celsius}°C`
+                    color: Stats.hot ? Theme.urgent : Theme.text
+                }
+                Spacer {
+                    visible: Stats.sensorPath !== ""
+                }
+                Stat {
+                    icon: Icons.memory
+                    text: `${Stats.memory}%`
+                }
+            }
+        }
+    }
+
+    component Separator: Rectangle {
+        Layout.fillWidth: true
+        Layout.bottomMargin: 6
+        implicitHeight: 1
+        color: Theme.popupBorder
+    }
+
+    component Spacer: Item {
+        Layout.fillWidth: true
+    }
+
+    component Stat: Row {
+        property string icon
+        property string text
+        property color color: Theme.text
+
+        spacing: 6
+
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: parent.icon
+            color: parent.color
+        }
+        BarText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: parent.text
+            color: parent.color
         }
     }
 }

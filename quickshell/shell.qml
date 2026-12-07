@@ -20,6 +20,14 @@ ShellRoot {
         keybinds: keybinds
     }
 
+    LockScreen {
+        id: lockScreen
+    }
+
+    Idle {
+        lockScreen: lockScreen
+    }
+
     PolkitDialog {}
 
     ScreenPicker {}
@@ -67,6 +75,9 @@ ShellRoot {
                 anchors.right: parent.right
                 height: parent.height
 
+                Media {
+                    panel: panel
+                }
                 Tray {
                     panel: panel
                 }
@@ -74,10 +85,9 @@ ShellRoot {
                 BluetoothIndicator {
                     panel: panel
                 }
-                Volume {}
-                Cpu {}
-                Temperature {}
-                Memory {}
+                Volume {
+                    panel: panel
+                }
                 PowerProfile {
                     panel: panel
                 }

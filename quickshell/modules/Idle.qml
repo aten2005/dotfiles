@@ -77,9 +77,12 @@ Scope {
         onIsIdleChanged: root.setScreens(!isIdle)
     }
 
+    // Windows behind the lock still count as visible to mango, so their idle inhibitors
+    // (a playing video) would keep the lock screen lit.
     IdleMonitor {
         enabled: root.lockScreen.locked
         timeout: root.lockedScreenOffTimeout
+        respectInhibitors: false
         onIsIdleChanged: root.setScreens(!isIdle)
     }
 

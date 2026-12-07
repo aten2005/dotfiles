@@ -88,9 +88,6 @@ ShellRoot {
                 Volume {
                     panel: panel
                 }
-                Cpu {}
-                Temperature {}
-                Memory {}
                 PowerProfile {
                     panel: panel
                 }

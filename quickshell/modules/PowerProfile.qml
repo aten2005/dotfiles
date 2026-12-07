@@ -120,8 +120,8 @@ Module {
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 10
-                Layout.rightMargin: 10
+                Layout.leftMargin: 20
+                Layout.rightMargin: 20
                 spacing: 0
 
                 Stat {

@@ -71,6 +71,8 @@ function describeCommand(cmd) {
                 next: "Next track",
                 previous: "Previous track"
             }[ipc[2]] ?? "Media: " + ipc[2]);
+    if (ipc && ipc[1] === "panel")
+        return "Toggle control center";
     if (ipc && ipc[1] === "keybinds")
         return "Show keybinds";
     if (/^kitty\s*$/.test(cmd))

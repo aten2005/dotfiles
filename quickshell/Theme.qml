@@ -18,6 +18,8 @@ Singleton {
     readonly property color text: "#ffffff"
     readonly property color textDim: "#a0a6ae"
     readonly property color match: "#88c0d0"
+    readonly property color accent: "#5e81ac"
+    readonly property color tile: "#0fffffff"
 
     readonly property string wallpaper: Quickshell.env("HOME") + "/.local/share/wallpapers/bear2better.png"
 

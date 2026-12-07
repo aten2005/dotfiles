@@ -64,4 +64,7 @@ Singleton {
     readonly property string audioLines: "\ue55a"
     readonly property string mic: "\ue118"
     readonly property string micOff: "\ue119"
+    readonly property string coffee: "\ue096"
+    readonly property string moon: "\ue11e"
+    readonly property string arrowLeft: "\ue048"
 }

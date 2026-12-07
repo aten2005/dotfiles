@@ -12,8 +12,6 @@ Item {
     property int padding: Theme.modulePadding
     // Shows hover feedback and a hand cursor.
     property bool clickable: false
-    // Elides the text past this width; 0 means no limit.
-    property int maxTextWidth: 0
 
     signal clicked(var mouse)
     signal wheel(var wheel)
@@ -48,8 +46,6 @@ Item {
         BarText {
             id: label
             anchors.verticalCenter: parent.verticalCenter
-            width: root.maxTextWidth > 0 ? Math.min(implicitWidth, root.maxTextWidth) : implicitWidth
-            elide: Text.ElideRight
             visible: text !== ""
             color: root.color
         }

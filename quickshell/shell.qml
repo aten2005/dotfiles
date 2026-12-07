@@ -25,7 +25,13 @@ ShellRoot {
     }
 
     Idle {
+        id: idle
         lockScreen: lockScreen
+    }
+
+    ControlCenter {
+        id: controlCenter
+        idle: idle
     }
 
     PolkitDialog {}
@@ -75,27 +81,13 @@ ShellRoot {
                 anchors.right: parent.right
                 height: parent.height
 
-                Media {
-                    panel: panel
-                }
                 Tray {
                     panel: panel
                 }
-                Network {}
-                BluetoothIndicator {
+                StatusCluster {
                     panel: panel
-                }
-                Volume {
-                    panel: panel
-                }
-                Cpu {}
-                Temperature {}
-                Memory {}
-                PowerProfile {
-                    panel: panel
-                }
-                NotificationsIndicator {
-                    panel: panel
+                    controlCenter: controlCenter
+                    idle: idle
                 }
                 Clock {
                     panel: panel

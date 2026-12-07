@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Bluetooth
+import "../.."
 import ".."
 
-ColumnLayout {
+Page {
     id: root
 
-    required property var adapter
+    readonly property var adapter: Bluetooth.defaultAdapter
 
     readonly property bool powered: adapter?.enabled ?? false
     // Connected first, then paired, then (while scanning) nearby devices with a name.
@@ -18,42 +19,32 @@ ColumnLayout {
         return device.connected ? 0 : device.paired ? 1 : 2;
     }
 
-    width: 300
-    spacing: 8
-
-    RowLayout {
-        Layout.fillWidth: true
-
-        BarText {
-            Layout.fillWidth: true
-            text: "Bluetooth"
-        }
+    title: "Bluetooth"
+    actions: [
         IconButton {
             enabled: root.powered
             opacity: root.powered ? 1 : 0
             icon: root.adapter?.discovering ? Icons.bluetoothSearching : Icons.refresh
             checked: root.adapter?.discovering ?? false
             onClicked: root.adapter.discovering = !root.adapter.discovering
-        }
+        },
         Toggle {
+            enabled: root.adapter !== null
             checked: root.powered
             onToggled: root.adapter.enabled = !root.powered
         }
-    }
+    ]
 
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: 1
-        color: Theme.popupBorder
-    }
+    Component.onDestruction: if (adapter)
+        adapter.discovering = false
 
-    // Fixed height: mango doesn't resize an open popup, so the widget must not grow.
     Item {
         Layout.fillWidth: true
-        implicitHeight: 5 * 44 + 4 * 2
+        Layout.fillHeight: true
 
         BarText {
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 16
             visible: root.devices.length === 0
             color: Theme.textDim
             text: !root.adapter ? "No Bluetooth adapter" : !root.powered ? "Bluetooth is off" : root.adapter.discovering ? "Searching…" : "No paired devices"
@@ -158,39 +149,6 @@ ColumnLayout {
         }
         TapHandler {
             onTapped: row.activate()
-        }
-    }
-
-    component Toggle: Rectangle {
-        id: toggle
-
-        property bool checked
-        signal toggled
-
-        implicitWidth: 36
-        implicitHeight: 20
-        radius: height / 2
-        color: checked ? "#5e81ac" : Theme.active
-
-        Rectangle {
-            width: 14
-            height: 14
-            radius: 7
-            y: 3
-            x: toggle.checked ? toggle.width - width - 3 : 3
-            color: Theme.text
-
-            Behavior on x {
-                NumberAnimation {
-                    duration: 120
-                }
-            }
-        }
-        HoverHandler {
-            cursorShape: Qt.PointingHandCursor
-        }
-        TapHandler {
-            onTapped: toggle.toggled()
         }
     }
 }

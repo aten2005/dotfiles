@@ -61,12 +61,14 @@ function describeCommand(cmd) {
                 dismissAll: "Dismiss all notifications",
                 toggleDnd: "Toggle do not disturb"
             }[ipc[2]] ?? "Notifications: " + ipc[2]);
+    if (ipc && ipc[1] === "lock")
+        return "Lock screen";
+    if (ipc && ipc[1] === "idle")
+        return "Toggle keep awake";
     if (ipc && ipc[1] === "keybinds")
         return "Show keybinds";
     if (/^kitty\s*$/.test(cmd))
         return "Terminal";
-    if (/^swaylock\b/.test(cmd))
-        return "Lock screen";
     if (/\bslurp\b/.test(cmd))
         return "Screenshot a region" + (/wl-copy/.test(cmd) ? " to the clipboard" : "");
     return null;

@@ -19,6 +19,8 @@ Singleton {
     readonly property color textDim: "#a0a6ae"
     readonly property color match: "#88c0d0"
 
+    readonly property string wallpaper: Quickshell.env("HOME") + "/.local/share/wallpapers/bear2better.png"
+
     readonly property string fontFamily: "JetBrainsMono Nerd Font"
     readonly property int fontPixelSize: 13
     readonly property string iconFamily: lucide.name

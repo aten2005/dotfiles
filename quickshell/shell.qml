@@ -20,6 +20,10 @@ ShellRoot {
         keybinds: keybinds
     }
 
+    LockScreen {
+        id: lockScreen
+    }
+
     PolkitDialog {}
 
     ScreenPicker {}

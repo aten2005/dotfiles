@@ -25,13 +25,13 @@ ShellRoot {
     }
 
     Idle {
-        id: idle
+        id: idleMonitor
         lockScreen: lockScreen
     }
 
     ControlCenter {
-        id: controlCenter
-        idle: idle
+        id: sidebar
+        idle: idleMonitor
     }
 
     PolkitDialog {}
@@ -86,8 +86,8 @@ ShellRoot {
                 }
                 StatusCluster {
                     panel: panel
-                    controlCenter: controlCenter
-                    idle: idle
+                    controlCenter: sidebar
+                    idle: idleMonitor
                 }
                 Clock {
                     panel: panel

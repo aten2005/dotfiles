@@ -1,6 +1,6 @@
 # dotfiles
 
-Fedora workstation setup: the [mango](https://github.com/DreamMaoMao/mangowc) Wayland compositor, a [Quickshell](https://quickshell.org) bar, launcher and notification daemon, zsh, kitty and Neovim. A single [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) config installs the packages, enables services and links the configs into place.
+Fedora workstation setup: the [mango](https://github.com/DreamMaoMao/mangowc) Wayland compositor, a [Quickshell](https://quickshell.org) bar, launcher, notification daemon and lock screen, zsh, kitty and Neovim. A single [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) config installs the packages, enables services and links the configs into place.
 
 ## New machine
 
@@ -116,6 +116,17 @@ The full list is in [`mise/config.toml`](mise/config.toml). In order:
 | `Super+Shift+R` | Reload mango config |
 
 The rest are in [`mango/config.conf`](mango/config.conf).
+
+### Locking and idle
+
+Quickshell does what swaylock and swayidle used to (`quickshell/modules/LockScreen.qml` and `Idle.qml`):
+
+- Locks after 5 minutes idle, before suspend, and on `loginctl lock-session`.
+- Turns the screens off after 10 minutes idle, or 30 seconds once locked.
+- Apps holding an idle inhibitor (video players, fullscreen browsers) keep the screen awake.
+- `qs ipc call idle toggleInhibit` keeps the screen awake until you run it again.
+
+The password check uses the same PAM stack as `login`. If quickshell crashes while locked, mango keeps the session locked on a blank screen. To recover, switch to a TTY and run `WAYLAND_DISPLAY=wayland-0 quickshell -d`, then `qs ipc call lock lock` to put a new lock screen up, which you can unlock.
 
 ## Testing the setup
 

@@ -85,6 +85,7 @@ The full list is in [`mise/config.toml`](mise/config.toml). In order:
 - **Repos:** RPM Fusion (free and nonfree), Terra, Flathub, VS Code and Google Chrome.
 - **Codecs:** swaps Fedora's `ffmpeg-free` for the full ffmpeg, and adds the freeworld GStreamer and libav packages.
 - **Packages:** CLI tools, compilers (gcc, Rust, Go, Java), Docker, the mango and quickshell desktop stack, and apps (Chrome, VS Code, LibreOffice, mpv and others). Spotify comes from Flathub.
+- **System files:** the root helper and polkit rule behind the bar's WireGuard dropdown (see [WireGuard tunnels](#wireguard-tunnels)).
 - **Services:** docker, tuned and tuned-ppd, bluetooth and sshd, all enabled and started.
 - **User:** zsh as the login shell, and membership in the `docker` and `dialout` groups.
 - **Shell:** oh-my-zsh, powerlevel10k and zsh-autosuggestions, cloned into `~/.oh-my-zsh`.
@@ -127,6 +128,19 @@ Quickshell does what swaylock and swayidle used to (`quickshell/modules/LockScre
 - With timeouts set, apps holding an idle inhibitor (video players, fullscreen browsers) keep the screen awake, and `qs ipc call idle toggleInhibit` does the same until you run it again.
 
 The password check uses the same PAM stack as `login`. If quickshell crashes while locked, mango keeps the session locked on a blank screen. To recover, switch to a TTY and run `WAYLAND_DISPLAY=wayland-0 quickshell -d`, then `qs ipc call lock lock` to put a new lock screen up, which you can unlock.
+
+### WireGuard tunnels
+
+The shield in the bar lists the tunnels in `/etc/wireguard`. Each one has a switch to turn it on or off (through its `wg-quick@<name>` service) and a pencil to edit its config. The **+** button adds a new tunnel with a fresh private key.
+
+Reading `/etc/wireguard` needs root, so the dropdown goes through a small helper run with `pkexec`. `mise bootstrap --only files` installs it, copied rather than linked, so nothing running as you can change what runs as root:
+
+| Installed at | Repo path |
+|---|---|
+| `/usr/local/libexec/quickshell-wg` | `quickshell/system/quickshell-wg` |
+| `/etc/polkit-1/rules.d/50-quickshell-wg.rules` | `quickshell/system/50-quickshell-wg.rules` |
+
+Listing tunnels and turning them on or off needs no password. Opening, saving or deleting a config asks for one, since the config holds the private key, and won't ask again for a few minutes. After editing either file in the repo, run `mise bootstrap --only files` again to install the new copy.
 
 ## Testing the setup
 

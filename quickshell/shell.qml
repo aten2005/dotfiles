@@ -30,6 +30,8 @@ ShellRoot {
 
     PolkitDialog {}
 
+    WireGuardEditor {}
+
     ScreenPicker {}
 
     NotificationPopups {}
@@ -82,6 +84,9 @@ ShellRoot {
                     panel: panel
                 }
                 Network {}
+                WireGuardIndicator {
+                    panel: panel
+                }
                 BluetoothIndicator {
                     panel: panel
                 }

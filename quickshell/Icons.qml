@@ -64,4 +64,11 @@ Singleton {
     readonly property string audioLines: "\ue55a"
     readonly property string mic: "\ue118"
     readonly property string micOff: "\ue119"
+    readonly property string shield: "\ue158"
+    readonly property string shieldCheck: "\ue1ff"
+    readonly property string shieldAlert: "\ue1fe"
+    readonly property string pencil: "\ue1f9"
+    readonly property string plus: "\ue13d"
+    readonly property string save: "\ue14d"
+    readonly property string trash: "\ue18e"
 }

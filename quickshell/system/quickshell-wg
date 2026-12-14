@@ -1,0 +1,105 @@
+#!/bin/bash
+# Root side of the quickshell WireGuard module, run through pkexec. mise installs it
+# root-owned to /usr/local/libexec/quickshell-wg; 50-quickshell-wg.rules decides which
+# verbs need a password.
+#
+#   list                 name, up (0/1), latest handshake (epoch), rx bytes, tx bytes; tab-separated
+#   up|down NAME         start or stop the tunnel
+#   read NAME            print /etc/wireguard/NAME.conf
+#   write|create NAME    replace or add NAME.conf from stdin; a running tunnel restarts
+#   delete NAME          stop the tunnel and remove its config
+
+set -euo pipefail
+shopt -s nullglob
+umask 077
+
+dir=/etc/wireguard
+verb=${1:-}
+name=${2:-}
+
+die() {
+	echo "$*" >&2
+	exit 1
+}
+
+# wg-quick's rule: the interface is named after the file, so at most 15 characters.
+check_name() {
+	[[ $name =~ ^[a-zA-Z0-9_=+.-]{1,15}$ ]] || die "Invalid tunnel name: $name"
+}
+
+is_up() { [[ -e /sys/class/net/$1 ]]; }
+
+fail_with_journal() {
+	journalctl -u "wg-quick@$1" -n 3 -o cat --no-pager >&2 || true
+	exit 1
+}
+
+up() {
+	is_up "$1" || systemctl start "wg-quick@$1" 2>/dev/null || fail_with_journal "$1"
+}
+
+# Tunnels brought up by hand with wg-quick have no active unit to stop.
+down() {
+	if systemctl -q is-active "wg-quick@$1"; then
+		systemctl stop "wg-quick@$1"
+	elif is_up "$1"; then
+		wg-quick down "$1"
+	fi
+}
+
+save() {
+	tmp=$(mktemp -d)
+	trap 'rm -rf "$tmp"' EXIT
+	head -c 65536 >"$tmp/$name.conf"
+	grep -q '^[[:space:]]*\[Interface\]' "$tmp/$name.conf" || die "The config needs an [Interface] section"
+	wg-quick strip "$tmp/$name.conf" >/dev/null
+	install -m 600 -o root -g root "$tmp/$name.conf" "$dir/$name.conf"
+	if is_up "$name"; then
+		down "$name"
+		up "$name"
+	fi
+}
+
+case $verb in
+list)
+	for f in "$dir"/*.conf; do
+		n=$(basename "$f" .conf)
+		if is_up "$n"; then
+			handshake=$(wg show "$n" latest-handshakes | awk '$2 > m { m = $2 } END { print m + 0 }')
+			transfer=$(wg show "$n" transfer | awk '{ rx += $2; tx += $3 } END { print rx + 0 "\t" tx + 0 }')
+			printf '%s\t1\t%s\t%s\n' "$n" "$handshake" "$transfer"
+		else
+			printf '%s\t0\t0\t0\t0\n' "$n"
+		fi
+	done
+	;;
+up | down)
+	check_name
+	[[ -e $dir/$name.conf ]] || die "No such tunnel: $name"
+	"$verb" "$name"
+	;;
+read)
+	check_name
+	cat "$dir/$name.conf"
+	;;
+write)
+	check_name
+	[[ -e $dir/$name.conf ]] || die "No such tunnel: $name"
+	save
+	;;
+create)
+	check_name
+	[[ ! -e $dir/$name.conf ]] || die "A tunnel named $name already exists"
+	save
+	;;
+delete)
+	check_name
+	[[ -e $dir/$name.conf ]] || die "No such tunnel: $name"
+	down "$name"
+	systemctl -q disable "wg-quick@$name" 2>/dev/null || true
+	rm -f "$dir/$name.conf"
+	;;
+*)
+	die "usage: $0 list | up|down|read|write|create|delete NAME"
+	;;
+esac

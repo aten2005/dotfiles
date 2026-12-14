@@ -66,8 +66,11 @@ Singleton {
 
     function refresh() {
         linkProc.running = true;
-        if (!installed)
+        // Checked again here, so installing the helper needs no restart.
+        if (!installed) {
+            installCheck.running = true;
             return;
+        }
         call(["list"], null, (code, out) => {
             if (code !== 0)
                 return;
@@ -188,9 +191,14 @@ Singleton {
     }
 
     Process {
+        id: installCheck
         running: true
         command: ["test", "-x", root.helper]
-        onExited: code => root.installed = code === 0
+        onExited: code => {
+            root.installed = code === 0;
+            if (root.installed)
+                root.refresh();
+        }
     }
 
     // New tunnels start with a fresh private key.

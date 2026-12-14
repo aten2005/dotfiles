@@ -1,0 +1,14 @@
+// Lets the quickshell WireGuard module list and switch tunnels without a password.
+// Reading or changing a config, which holds the private key, still asks for one
+// (remembered for a few minutes).
+polkit.addRule(function (action, subject) {
+    if (action.id != "org.freedesktop.policykit.exec" ||
+        action.lookup("program") != "/usr/local/libexec/quickshell-wg" ||
+        !subject.isInGroup("wheel") || !subject.local || !subject.active)
+        return polkit.Result.NOT_HANDLED;
+
+    var verb = action.lookup("command_line").split(" ")[1];
+    if (verb == "list" || verb == "up" || verb == "down")
+        return polkit.Result.YES;
+    return polkit.Result.AUTH_ADMIN_KEEP;
+});

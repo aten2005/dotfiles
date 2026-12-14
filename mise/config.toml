@@ -145,6 +145,22 @@ run = 'for g in docker dialout; do id -nG | grep -qw "$g" || sudo usermod -aG "$
 "dnf:xorg-x11-drv-nvidia-cuda" = { version = "latest", env = "nvidia" }
 "dnf:libva-nvidia-driver" = { version = "latest", env = "nvidia" }
 
+# ----------------------------------------------------------------------- polkit
+
+# Root helper behind quickshell's WireGuard module. Copied root-owned rather than
+# linked, so nothing running as the user can change what it runs as root.
+[bootstrap.files."/usr/local/libexec/quickshell-wg"]
+source = "../quickshell/system/quickshell-wg"
+mode = "0755"
+owner = "root"
+group = "root"
+
+[bootstrap.files."/etc/polkit-1/rules.d/50-quickshell-wg.rules"]
+source = "../quickshell/system/50-quickshell-wg.rules"
+mode = "0644"
+owner = "root"
+group = "root"
+
 # -------------------------------------------------------------------- services
 
 [bootstrap.services.docker]

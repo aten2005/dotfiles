@@ -84,7 +84,7 @@ The full list is in [`mise/config.toml`](mise/config.toml). In order:
 
 - **Repos:** RPM Fusion (free and nonfree), Terra, Flathub, VS Code and Google Chrome.
 - **Codecs:** swaps Fedora's `ffmpeg-free` for the full ffmpeg, and adds the freeworld GStreamer and libav packages.
-- **Packages:** CLI tools, compilers (gcc, Rust, Go, Java), Docker, the mango and quickshell desktop stack, and apps (Chrome, VS Code, LibreOffice, mpv and others). Spotify comes from Flathub.
+- **Packages:** CLI tools, compilers (gcc, Rust, Go, Java), Docker, the mango and quickshell desktop stack, and apps (Chrome, VS Code, LibreOffice, mpv and others). Spotify comes from Flathub, and ytm-rs from its release RPM.
 - **System files:** the root helper and polkit rule behind the bar's WireGuard dropdown (see [WireGuard tunnels](#wireguard-tunnels)).
 - **Services:** docker, tuned and tuned-ppd, bluetooth and sshd, all enabled and started.
 - **User:** zsh as the login shell, and membership in the `docker` and `dialout` groups.
@@ -102,7 +102,7 @@ The full list is in [`mise/config.toml`](mise/config.toml). In order:
 | `Alt+Shift+E` | File search |
 | `Super+.` | Emoji picker |
 | `Super+Return` | Terminal (kitty) |
-| `Alt+S` / `Alt+N` / `Alt+M` | Drop-down terminal / OpenTodo / Spotify |
+| `Alt+S` / `Alt+N` / `Alt+M` / `Alt+B` | Drop-down terminal / OpenTodo / YouTube Music (ytm-rs) / Karakeep |
 | `Super+Q` | Close window |
 | `Super+Shift+L` | Lock screen |
 | `Super+Shift+P` | Screenshot a region to the clipboard |

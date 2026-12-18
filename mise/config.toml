@@ -51,8 +51,12 @@ run = [
 ]
 
 [bootstrap.hooks.post-packages]
-description = "Add user to the docker and dialout groups"
-run = 'for g in docker dialout; do id -nG | grep -qw "$g" || sudo usermod -aG "$g" "$USER"; done'
+description = "Add user to the docker and dialout groups; install ytm-rs"
+run = [
+  'for g in docker dialout; do id -nG | grep -qw "$g" || sudo usermod -aG "$g" "$USER"; done',
+  # ytm-rs (the alt+m music scratchpad) ships only as a release RPM, not in a repo.
+  'rpm -q ytm-rs >/dev/null || sudo dnf install -y https://github.com/grapedjuice/ytm-rs/releases/download/v0.4.2/ytm-rs-0.4.2-1.x86_64.rpm',
+]
 
 # -------------------------------------------------------------------- packages
 

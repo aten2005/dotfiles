@@ -216,10 +216,12 @@ login_shell = "/usr/bin/zsh"
 "~/.local/share/wallpapers" = "../wallpapers"
 
 [bootstrap.hooks.post-dotfiles]
-description = "Refresh the font cache; use the dark theme"
+description = "Refresh the font cache; use the dark theme; map caps lock to escape"
 run = [
   "fc-cache -f ~/.local/share/fonts",
   # GTK4 apps follow color-scheme; GTK3 apps on Wayland only follow gtk-theme.
   "gsettings set org.gnome.desktop.interface color-scheme prefer-dark",
   "gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark",
+  # System keymap, for the login screen and X11 sessions; mango sets its own in mango/config.conf.
+  "localectl status | grep -q 'X11 Options: caps:escape' || sudo localectl set-x11-keymap us '' '' caps:escape",
 ]

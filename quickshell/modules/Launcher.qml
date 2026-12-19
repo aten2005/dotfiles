@@ -76,10 +76,10 @@ Scope {
 
     readonly property bool wide: mode !== "apps" && mode !== "emoji"
     readonly property string q: query.trim().toLowerCase()
-    // A leading ' in Files searches every folder below cwd instead of filtering it.
+    // A leading ' in Files lists only matches below cwd, skipping the filtered folder listing.
     readonly property bool deepSearch: mode === "files" && q.startsWith("'")
-    // The All tab searches files below home as you type.
-    readonly property string searchTerm: deepSearch ? q.slice(1).trim() : mode === "all" && q.length >= 2 && !q.startsWith("!") ? q : ""
+    // All searches files below home as you type; Files also searches below cwd.
+    readonly property string searchTerm: deepSearch ? q.slice(1).trim() : q.length >= 2 && (mode === "files" || mode === "all" && !q.startsWith("!")) ? q : ""
     readonly property string searchDir: mode === "all" ? home : cwd
     readonly property string searchKey: `${searchDir}|${searchTerm}|${mode === "files" && showHidden}`
     readonly property var results: {
@@ -87,7 +87,7 @@ Scope {
         case "clipboard":
             return filterClips(clipEntries, q);
         case "files":
-            return deepSearch ? rankSearch(searchEntries, searchTerm) : filterFiles(fileEntries, q);
+            return deepSearch ? rankSearch(searchEntries, searchTerm) : filterFiles(fileEntries, q).concat(nestedMatches());
         case "emoji":
             return filterGlyphs(glyphs, q);
         case "all":
@@ -823,6 +823,16 @@ esac`, "sh", item.id]);
                 })).sort((a, b) => b.score - a.score || a.depth - b.depth || a.entry.name.localeCompare(b.entry.name)).slice(0, 300).map(s => s.entry);
     }
 
+    // Search hits inside subfolders of cwd; direct children are already in the folder listing.
+    // The first word check drops results left over from a previous query or folder.
+    function nestedMatches() {
+        if (searchTerm === "")
+            return [];
+        const first = searchTerm.split(/\s+/)[0];
+        const prefix = cwd === "/" ? "/" : cwd + "/";
+        return rankSearch(searchEntries, searchTerm).filter(e => e.path.startsWith(prefix) && parentOf(e.path) !== cwd && fileScore(e.name.toLowerCase(), first) >= 0);
+    }
+
     function relativeDir(item) {
         const dir = parentOf(item.path ?? "");
         if (mode === "all")
@@ -1462,7 +1472,7 @@ esac`, "sh", ...args]
                             readonly property string kind: root.kindOf(item)
                             readonly property string section: root.sectionOf(item)
                             readonly property bool showHeader: section !== "" && (index === 0 || root.sectionOf(root.results[index - 1]) !== section)
-                            readonly property bool pathDetail: kind === "file" && (root.deepSearch || root.mode === "all")
+                            readonly property bool pathDetail: kind === "file" && (root.deepSearch || root.mode === "all" || root.parentOf(item.path ?? "") !== root.cwd)
 
                             width: list.width
                             height: body.height + (showHeader ? 26 : 0)

@@ -130,6 +130,7 @@ run = [
 "dnf:mpv" = "latest"
 "dnf:audacity" = "latest"
 "dnf:qbittorrent" = "latest"
+"dnf:vesktop" = "latest"
 "flatpak:com.spotify.Client" = "latest"
 
 # Multimedia codecs (RPM Fusion)
@@ -215,5 +216,10 @@ login_shell = "/usr/bin/zsh"
 "~/.local/share/wallpapers" = "../wallpapers"
 
 [bootstrap.hooks.post-dotfiles]
-description = "Refresh the font cache"
-run = "fc-cache -f ~/.local/share/fonts"
+description = "Refresh the font cache; use the dark theme"
+run = [
+  "fc-cache -f ~/.local/share/fonts",
+  # GTK4 apps follow color-scheme; GTK3 apps on Wayland only follow gtk-theme.
+  "gsettings set org.gnome.desktop.interface color-scheme prefer-dark",
+  "gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark",
+]

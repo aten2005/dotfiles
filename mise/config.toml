@@ -130,6 +130,7 @@ run = [
 "dnf:mpv" = "latest"
 "dnf:audacity" = "latest"
 "dnf:qbittorrent" = "latest"
+"dnf:vesktop" = "latest"
 "flatpak:com.spotify.Client" = "latest"
 
 # Multimedia codecs (RPM Fusion)

@@ -6,15 +6,26 @@ output "BNQ BenQ GW2790Q ET77S03869087" {
 }
 
 output "eDP-1" {
-    mode 1920x1080
     scale 1
     alias $LAPTOP
+}
+
+output "GIGA-BYTE TECHNOLOGY CO., LTD. M27Q 0x01010101" {
+    mode 2560x1440@143.856003Hz
+    position 0,0
+    scale 1
+    alias $GIGA
 }
 
 # Profiles match in order, so the BenQ profile must stay above the catch-all.
 profile benq_docked {
     output $BENQ enable
     output $LAPTOP disable
+}
+
+profile giga_docked {
+    output $GIGA enable position 1920,0
+    output $LAPTOP enable position 0,0
 }
 
 profile laptop {

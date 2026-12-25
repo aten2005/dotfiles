@@ -71,4 +71,9 @@ Singleton {
     readonly property string plus: "\ue13d"
     readonly property string save: "\ue14d"
     readonly property string trash: "\ue18e"
+    readonly property string batteryLow: "\ue056"
+    readonly property string batteryMedium: "\ue057"
+    readonly property string batteryFull: "\ue055"
+    readonly property string batteryCharging: "\ue054"
+    readonly property string plug: "\ue37f"
 }

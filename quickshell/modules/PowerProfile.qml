@@ -4,7 +4,8 @@ import Quickshell.Services.UPower
 import ".."
 
 // Power profile switcher, backed by the power-profiles D-Bus API (tuned-ppd on this machine).
-// The dropdown also shows CPU, temperature and memory; the icon turns red when the CPU runs hot.
+// The dropdown also shows CPU, temperature and memory; the module turns red when the CPU runs hot
+// or the battery is low.
 Module {
     id: root
 
@@ -36,8 +37,10 @@ Module {
         PowerProfiles.profile = profiles[(currentIndex + step + n) % n].value;
     }
 
-    icon: current.icon
-    color: degraded || Stats.hot ? Theme.urgent : PowerProfiles.profile === PowerProfile.Balanced ? Theme.textDim : Theme.text
+    // Laptops show the battery here and keep the profile in the dropdown, like GNOME's power menu.
+    icon: Battery.present ? Battery.icon : current.icon
+    text: Battery.present ? `${Battery.percent}%` : ""
+    color: degraded || Stats.hot || Battery.low ? Theme.urgent : Battery.present || PowerProfiles.profile !== PowerProfile.Balanced ? Theme.text : Theme.textDim
     clickable: true
     background: dropdown.visible ? Theme.active : "transparent"
 
@@ -58,7 +61,32 @@ Module {
             BarText {
                 Layout.fillWidth: true
                 Layout.bottomMargin: 6
+                visible: !Battery.present
                 text: "Power profile"
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: Battery.present
+
+                BarText {
+                    Layout.fillWidth: true
+                    text: Battery.status
+                }
+                BarText {
+                    color: Battery.low ? Theme.urgent : Theme.text
+                    text: `${Battery.percent}%`
+                }
+            }
+
+            BarText {
+                Layout.fillWidth: true
+                Layout.bottomMargin: 6
+                visible: Battery.present
+                color: Theme.textDim
+                font.pixelSize: Theme.fontPixelSize - 1
+                // A blank line keeps the height fixed: mango doesn't resize an open popup.
+                text: [Battery.remaining, Battery.watts > 0 ? `${Battery.watts.toFixed(1)} W` : ""].filter(Boolean).join(" · ") || " "
             }
 
             Separator {}
